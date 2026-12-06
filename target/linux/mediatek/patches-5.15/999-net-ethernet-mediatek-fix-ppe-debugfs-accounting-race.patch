@@ -1,0 +1,94 @@
+Subject: [PATCH] net: ethernet: mediatek: serialize PPE debugfs accounting
+
+PPE debugfs queries share the read-clear MIB registers and accounting table
+with flow statistics and flow entry updates. Serialize debugfs queries with
+ppe_lock and copy the counters while holding it, so seq_file formatting can
+use a stable snapshot after releasing the lock.
+
+Keep the raw MIB reader private for the existing callers that already hold
+ppe_lock. Skip the hardware query when accounting is unavailable.
+
+---
+--- a/drivers/net/ethernet/mediatek/mtk_ppe.c
++++ b/drivers/net/ethernet/mediatek/mtk_ppe.c
+@@ -99,12 +99,15 @@ mtk_ppe_acct_data(struct mtk_ppe *ppe, u
+ 	return ppe->acct_table + index * sizeof(struct mtk_foe_accounting);
+ }
+ 
+-struct mtk_foe_accounting *mtk_ppe_mib_entry_read(struct mtk_ppe *ppe, u16 index)
++static struct mtk_foe_accounting *
++mtk_ppe_mib_entry_read(struct mtk_ppe *ppe, u16 index)
+ {
+ 	u32 val, cnt_r0, cnt_r1, cnt_r2;
+ 	struct mtk_foe_accounting *acct;
+ 	int ret;
+ 
++	lockdep_assert_held(&ppe_lock);
++
+ 	val = FIELD_PREP(MTK_PPE_MIB_SER_CR_ADDR, index) | MTK_PPE_MIB_SER_CR_ST;
+ 	ppe_w32(ppe, MTK_PPE_MIB_SER_CR, val);
+ 
+@@ -138,6 +141,22 @@ struct mtk_foe_accounting *mtk_ppe_mib_e
+ 	return acct;
+ }
+ 
++void mtk_ppe_mib_entry_get_stats(struct mtk_ppe *ppe, u16 index,
++				 struct mtk_foe_accounting *stats)
++{
++	struct mtk_foe_accounting *acct;
++
++	memset(stats, 0, sizeof(*stats));
++
++	/* Serialize the read-clear MIB query and snapshot against flow updates. */
++	spin_lock_bh(&ppe_lock);
++	if (ppe->acct_table) {
++		acct = mtk_ppe_mib_entry_read(ppe, index);
++		*stats = *acct;
++	}
++	spin_unlock_bh(&ppe_lock);
++}
++
+ static void mtk_ppe_cache_clear(struct mtk_ppe *ppe)
+ {
+ 	ppe_set(ppe, MTK_PPE_CACHE_CTL, MTK_PPE_CACHE_CTL_CLEAR);
+--- a/drivers/net/ethernet/mediatek/mtk_ppe.h
++++ b/drivers/net/ethernet/mediatek/mtk_ppe.h
+@@ -349,7 +349,8 @@ void mtk_ppe_deinit(struct mtk_eth *eth)
+ void mtk_ppe_start(struct mtk_ppe *ppe);
+ int mtk_ppe_stop(struct mtk_ppe *ppe);
+ int mtk_ppe_prepare_reset(struct mtk_ppe *ppe);
+-struct mtk_foe_accounting *mtk_ppe_mib_entry_read(struct mtk_ppe *ppe, u16 index);
++void mtk_ppe_mib_entry_get_stats(struct mtk_ppe *ppe, u16 index,
++				 struct mtk_foe_accounting *stats);
+ 
+ void __mtk_ppe_check_skb(struct mtk_ppe *ppe, struct sk_buff *skb, u16 hash);
+ 
+--- a/drivers/net/ethernet/mediatek/mtk_ppe_debugfs.c
++++ b/drivers/net/ethernet/mediatek/mtk_ppe_debugfs.c
+@@ -82,7 +82,7 @@ mtk_ppe_debugfs_foe_show(struct seq_file
+ 		struct mtk_foe_entry *entry = mtk_foe_get_entry(ppe, i);
+ 		struct mtk_foe_mac_info *l2;
+ 		struct mtk_flow_addr_info ai = {};
+-		struct mtk_foe_accounting *acct;
++		struct mtk_foe_accounting acct;
+ 		unsigned char h_source[ETH_ALEN];
+ 		unsigned char h_dest[ETH_ALEN];
+ 		int type, state;
+@@ -96,7 +96,7 @@ mtk_ppe_debugfs_foe_show(struct seq_file
+ 		if (bind && state != MTK_FOE_STATE_BIND)
+ 			continue;
+ 
+-		acct = mtk_ppe_mib_entry_read(ppe, i);
++		mtk_ppe_mib_entry_get_stats(ppe, i, &acct);
+ 
+ 		type = mtk_get_ib1_pkt_type(ppe->eth, entry->ib1);
+ 		seq_printf(m, "%05x %s %7s", i,
+@@ -160,7 +160,7 @@ mtk_ppe_debugfs_foe_show(struct seq_file
+ 			      " packets=%llu bytes=%llu\n",
+ 			   h_source, h_dest, ntohs(l2->etype),
+ 			   l2->vlan1, l2->vlan2, entry->ib1, ib2,
+-			   acct ? acct->packets : 0, acct ? acct->bytes : 0);
++			   acct.packets, acct.bytes);
+ 	}
+ 
+ 	return 0;

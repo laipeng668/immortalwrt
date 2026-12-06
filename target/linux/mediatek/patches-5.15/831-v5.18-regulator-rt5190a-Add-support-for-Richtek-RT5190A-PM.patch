@@ -17,7 +17,7 @@ Signed-off-by: Mark Brown <broonie@kernel.org>
 
 --- a/drivers/regulator/Kconfig
 +++ b/drivers/regulator/Kconfig
-@@ -1037,6 +1037,16 @@ config REGULATOR_RT5033
+@@ -1038,6 +1038,16 @@ config REGULATOR_RT5033
  	  RT5033 PMIC. The device supports multiple regulators like
  	  current source, LDO and Buck.
  

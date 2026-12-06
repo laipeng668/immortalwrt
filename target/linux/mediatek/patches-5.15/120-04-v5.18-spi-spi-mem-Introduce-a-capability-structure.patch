@@ -45,7 +45,7 @@ Link: https://lore.kernel.org/linux-mtd/20220127091808.1043392-2-miquel.raynal@b
   * @probe: probe a SPI memory. Usually where detection/initialization takes
 --- a/include/linux/spi/spi.h
 +++ b/include/linux/spi/spi.h
-@@ -23,6 +23,7 @@ struct software_node;
+@@ -24,6 +24,7 @@ struct software_node;
  struct spi_controller;
  struct spi_transfer;
  struct spi_controller_mem_ops;
@@ -53,7 +53,7 @@ Link: https://lore.kernel.org/linux-mtd/20220127091808.1043392-2-miquel.raynal@b
  
  /*
   * INTERFACES between SPI master-side drivers and SPI slave protocol handlers,
-@@ -419,6 +420,7 @@ extern struct spi_device *spi_new_ancill
+@@ -420,6 +421,7 @@ extern struct spi_device *spi_new_ancill
   * @mem_ops: optimized/dedicated operations for interactions with SPI memory.
   *	     This field is optional and should only be implemented if the
   *	     controller has native support for memory like operations.
@@ -61,7 +61,7 @@ Link: https://lore.kernel.org/linux-mtd/20220127091808.1043392-2-miquel.raynal@b
   * @unprepare_message: undo any work done by prepare_message().
   * @slave_abort: abort the ongoing transfer request on an SPI slave controller
   * @cs_gpios: LEGACY: array of GPIO descs to use as chip select lines; one per
-@@ -643,6 +645,7 @@ struct spi_controller {
+@@ -644,6 +646,7 @@ struct spi_controller {
  
  	/* Optimized handlers for SPI memory-like operations. */
  	const struct spi_controller_mem_ops *mem_ops;
