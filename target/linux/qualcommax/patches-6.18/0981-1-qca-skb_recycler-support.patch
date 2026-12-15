@@ -10,7 +10,7 @@
  	CPUHP_AP_DTPM_CPU_DEAD,
 --- a/include/linux/skbuff.h
 +++ b/include/linux/skbuff.h
-@@ -1009,6 +1009,20 @@ struct sk_buff {
+@@ -1010,6 +1010,20 @@ struct sk_buff {
  #ifdef CONFIG_IPV6_NDISC_NODETYPE
  	__u8			ndisc_nodetype:2;
  #endif
@@ -31,7 +31,7 @@
  
  #if IS_ENABLED(CONFIG_IP_VS)
  	__u8			ipvs_property:1;
-@@ -1106,6 +1120,10 @@ struct sk_buff {
+@@ -1107,6 +1121,10 @@ struct sk_buff {
  	/* only usable after checking ->active_extensions != 0 */
  	struct skb_ext		*extensions;
  #endif
@@ -42,7 +42,7 @@
  };
  
  /* if you move pkt_type around you also must adapt those constants */
-@@ -1348,7 +1366,7 @@ static inline void kfree_skb_list(struct
+@@ -1349,7 +1367,7 @@ static inline void kfree_skb_list(struct
  	kfree_skb_list_reason(segs, SKB_DROP_REASON_NOT_SPECIFIED);
  }
  
@@ -51,7 +51,7 @@
  void consume_skb(struct sk_buff *skb);
  #else
  static inline void consume_skb(struct sk_buff *skb)
-@@ -1357,8 +1375,12 @@ static inline void consume_skb(struct sk
+@@ -1358,8 +1376,12 @@ static inline void consume_skb(struct sk
  }
  #endif
  
@@ -64,7 +64,7 @@
  
  void kfree_skb_partial(struct sk_buff *skb, bool head_stolen);
  bool skb_try_coalesce(struct sk_buff *to, struct sk_buff *from,
-@@ -1482,6 +1504,7 @@ static inline int skb_pad(struct sk_buff
+@@ -1483,6 +1505,7 @@ static inline int skb_pad(struct sk_buff
  	return __skb_pad(skb, pad, true);
  }
  #define dev_kfree_skb(a)	consume_skb(a)
@@ -72,7 +72,7 @@
  
  int skb_append_pagefrags(struct sk_buff *skb, struct page *page,
  			 int offset, size_t size, size_t max_frags);
-@@ -3487,6 +3510,9 @@ static inline void *netdev_alloc_frag_al
+@@ -3489,6 +3512,9 @@ static inline void *netdev_alloc_frag_al
  struct sk_buff *__netdev_alloc_skb(struct net_device *dev, unsigned int length,
  				   gfp_t gfp_mask);
  
@@ -148,7 +148,7 @@
  obj-$(CONFIG_FAIL_SKB_REALLOC) += skb_fault_injection.o
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -6659,12 +6659,18 @@ static int process_backlog(struct napi_s
+@@ -6691,12 +6691,18 @@ static int process_backlog(struct napi_s
  
  	napi->weight = READ_ONCE(net_hotdata.dev_rx_weight);
  	while (again) {
@@ -610,7 +610,7 @@
  	return __skb_clone(dst, src);
  }
  EXPORT_SYMBOL_GPL(skb_morph);
-@@ -2274,6 +2488,7 @@ int pskb_expand_head(struct sk_buff *skb
+@@ -2279,6 +2493,7 @@ int pskb_expand_head(struct sk_buff *skb
  	if (skb_pfmemalloc(skb))
  		gfp_mask |= __GFP_MEMALLOC;
  
@@ -618,7 +618,7 @@
  	data = kmalloc_reserve(&size, gfp_mask, NUMA_NO_NODE, NULL);
  	if (!data)
  		goto nodata;
-@@ -2304,7 +2519,7 @@ int pskb_expand_head(struct sk_buff *skb
+@@ -2307,7 +2522,7 @@ int pskb_expand_head(struct sk_buff *skb
  		if (skb_has_frag_list(skb))
  			skb_clone_fraglist(skb);
  
@@ -627,7 +627,7 @@
  	} else {
  		skb_free_head(skb);
  	}
-@@ -2334,6 +2549,10 @@ int pskb_expand_head(struct sk_buff *skb
+@@ -2337,6 +2552,10 @@ int pskb_expand_head(struct sk_buff *skb
  	if (!skb->sk || skb->destructor == sock_edemux)
  		skb->truesize += size - osize;
  
@@ -638,7 +638,7 @@
  	return 0;
  
  nofrags:
-@@ -5194,6 +5413,17 @@ static void skb_extensions_init(void) {}
+@@ -5215,6 +5434,17 @@ static void skb_extensions_init(void) {}
  
  void __init skb_init(void)
  {
@@ -656,7 +656,7 @@
  	net_hotdata.skbuff_cache = kmem_cache_create_usercopy("skbuff_head_cache",
  					      sizeof(struct sk_buff),
  					      0,
-@@ -5219,6 +5449,7 @@ void __init skb_init(void)
+@@ -5240,6 +5470,7 @@ void __init skb_init(void)
  						SKB_SMALL_HEAD_HEADROOM,
  						NULL);
  	skb_extensions_init();
@@ -664,7 +664,7 @@
  }
  
  static int
-@@ -6858,6 +7089,7 @@ static int pskb_carve_inside_header(stru
+@@ -6900,6 +7131,7 @@ static int pskb_carve_inside_header(stru
  	if (skb_pfmemalloc(skb))
  		gfp_mask |= __GFP_MEMALLOC;
  
@@ -672,8 +672,8 @@
  	data = kmalloc_reserve(&size, gfp_mask, NUMA_NO_NODE, NULL);
  	if (!data)
  		return -ENOMEM;
-@@ -6888,7 +7120,7 @@ static int pskb_carve_inside_header(stru
- 			skb_frag_ref(skb, i);
+@@ -6928,7 +7160,7 @@ static int pskb_carve_inside_header(stru
+ 			net_zcopy_get(skb_zcopy(skb));
  		if (skb_has_frag_list(skb))
  			skb_clone_fraglist(skb);
 -		skb_release_data(skb, SKB_CONSUMED);
@@ -681,7 +681,7 @@
  	} else {
  		/* we can reuse existing recount- all we did was
  		 * relocate values
-@@ -6980,6 +7212,7 @@ static int pskb_carve_inside_nonlinear(s
+@@ -7020,6 +7252,7 @@ static int pskb_carve_inside_nonlinear(s
  	if (skb_pfmemalloc(skb))
  		gfp_mask |= __GFP_MEMALLOC;
  
@@ -689,7 +689,7 @@
  	data = kmalloc_reserve(&size, gfp_mask, NUMA_NO_NODE, NULL);
  	if (!data)
  		return -ENOMEM;
-@@ -7034,7 +7267,7 @@ static int pskb_carve_inside_nonlinear(s
+@@ -7080,7 +7313,7 @@ static int pskb_carve_inside_nonlinear(s
  	}
  	if (skb_zcopy(skb))
  		net_zcopy_get(skb_zcopy(skb));

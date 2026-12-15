@@ -15,7 +15,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
 
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -3146,6 +3146,8 @@ struct ieee80211_txq {
+@@ -3152,6 +3152,8 @@ struct ieee80211_txq {
   * @IEEE80211_HW_SUPPORTS_NDP_BLOCKACK: HW can transmit/receive S1G NDP
   * @IEEE80211_HW_SUPPORTS_NSS_OFFLOAD: Hardware/driver supports NSS offload
   *	BlockAck frames.
@@ -24,7 +24,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
   *
   * @IEEE80211_HW_DEFERRED_AIRTIME_REPORT: The driver reports the TX airtime
   *	of a station with ieee80211_sta_register_airtime() some time after
-@@ -3241,6 +3243,7 @@ enum ieee80211_hw_flags {
+@@ -3247,6 +3249,7 @@ enum ieee80211_hw_flags {
  	IEEE80211_HW_SUPPORTS_NDP_BLOCKACK,
  	IEEE80211_HW_SUPPORTS_NSS_OFFLOAD,
  	IEEE80211_HW_SUPPORTS_MESH_NSS_OFFLOAD,

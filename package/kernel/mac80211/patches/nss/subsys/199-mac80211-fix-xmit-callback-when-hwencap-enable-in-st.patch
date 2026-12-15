@@ -22,7 +22,7 @@ Signed-off-by: P Praneesh <ppranees@codeaurora.org>
 
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -7431,7 +7431,13 @@ int ieee80211_tx_control_port(struct wip
+@@ -7473,7 +7473,13 @@ int ieee80211_tx_control_port(struct wip
  
  start_xmit:
  	local_bh_disable();

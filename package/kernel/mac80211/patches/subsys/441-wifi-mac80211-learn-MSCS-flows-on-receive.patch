@@ -92,7 +92,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  		local->fif_pspoll--;
  		local->fif_probe_req--;
  	} else if (sdata->vif.type == NL80211_IFTYPE_ADHOC) {
-@@ -1425,6 +1427,10 @@ int ieee80211_do_open(struct wireless_de
+@@ -1421,6 +1423,10 @@ int ieee80211_do_open(struct wireless_de
  		break;
  		}
  	case NL80211_IFTYPE_AP:
@@ -103,7 +103,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  	case NL80211_IFTYPE_MESH_POINT:
  	case NL80211_IFTYPE_STATION:
  	case NL80211_IFTYPE_MONITOR:
-@@ -1459,7 +1465,7 @@ int ieee80211_do_open(struct wireless_de
+@@ -1455,7 +1461,7 @@ int ieee80211_do_open(struct wireless_de
  			 * no need to worry about AP_VLAN/NAN_DATA cleanup since
  			 * in that case we can't have open_count == 0
  			 */
@@ -112,7 +112,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  		}
  		ieee80211_led_radio(local, true);
  		ieee80211_mod_tpt_led_trig(local,
-@@ -1635,6 +1641,9 @@ int ieee80211_do_open(struct wireless_de
+@@ -1631,6 +1637,9 @@ int ieee80211_do_open(struct wireless_de
  		list_del(&sdata->u.vlan.list);
  	/* Might not be initialized yet, but it is harmless */
  	sdata->bss = NULL;

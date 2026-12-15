@@ -34,7 +34,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
 
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -3147,6 +3147,9 @@ struct ieee80211_txq {
+@@ -3153,6 +3153,9 @@ struct ieee80211_txq {
   *	BlockAck frames.
   * @IEEE80211_HW_SUPPORTS_TID_CLASS_OFFLOAD: Hardware suports tid calssification offload.
   *
@@ -44,7 +44,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
   *
   * @IEEE80211_HW_DEFERRED_AIRTIME_REPORT: The driver reports the TX airtime
   *	of a station with ieee80211_sta_register_airtime() some time after
-@@ -3243,6 +3246,7 @@ enum ieee80211_hw_flags {
+@@ -3249,6 +3252,7 @@ enum ieee80211_hw_flags {
  	IEEE80211_HW_SUPPORTS_NSS_OFFLOAD,
  	IEEE80211_HW_SUPPORTS_MESH_NSS_OFFLOAD,
  	IEEE80211_HW_SUPPORTS_TID_CLASS_OFFLOAD,
@@ -74,7 +74,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  		return false;
  
  	if (sdata->vif.type == NL80211_IFTYPE_AP_VLAN)
-@@ -4628,8 +4629,9 @@ void __ieee80211_subif_start_xmit(struct
+@@ -4670,8 +4671,9 @@ void __ieee80211_subif_start_xmit(struct
  	if (IS_ERR(sta))
  		sta = NULL;
  
@@ -86,7 +86,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	ieee80211_aggr_check(sdata, sta, skb);
  
  	if (sta) {
-@@ -5008,8 +5010,12 @@ static void ieee80211_8023_xmit(struct i
+@@ -5050,8 +5052,12 @@ static void ieee80211_8023_xmit(struct i
  	bool multicast;
  	u8 tid;
  
@@ -101,7 +101,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  
  	multicast = is_multicast_ether_addr(ra);
  
-@@ -7547,9 +7553,12 @@ int ieee80211_tx_control_port(struct wip
+@@ -7589,9 +7595,12 @@ int ieee80211_tx_control_port(struct wip
  	}
  
  	if (!IS_ERR(sta)) {
@@ -118,7 +118,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  		 * for MLO STA, the SA should be the AP MLD address, but
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -5898,6 +5898,9 @@ static int ieee80211_get_txq_stats(struc
+@@ -6095,6 +6095,9 @@ static int ieee80211_get_txq_stats(struc
  	struct ieee80211_sub_if_data *sdata;
  	int ret = 0;
  

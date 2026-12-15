@@ -34,7 +34,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
 
 --- a/drivers/net/wireless/ath/ath11k/Kconfig
 +++ b/drivers/net/wireless/ath/ath11k/Kconfig
-@@ -12,6 +12,16 @@ config ATH11K
+@@ -11,6 +11,16 @@ config ATH11K
  
  	  If you choose to build a module, it'll be called ath11k.
  

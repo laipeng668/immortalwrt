@@ -44,7 +44,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  					    struct net_device *upper_dev)
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -417,6 +417,20 @@ enum ieee80211_bss_change {
+@@ -419,6 +419,20 @@ enum ieee80211_bss_change {
  	/* when adding here, make sure to change ieee80211_reconfig */
  };
  
@@ -65,7 +65,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  /*
   * The maximum number of IPv4 addresses listed for ARP filtering. If the number
   * of addresses for an interface increase beyond this value, hardware ARP
-@@ -792,6 +806,7 @@ struct ieee80211_bss_npca_params {
+@@ -797,6 +811,7 @@ struct ieee80211_bss_npca_params {
   *	(as opposed to hearing its value from another link's beacon).
   * @s1g_long_beacon_period: number of beacon intervals between each long
   *	beacon transmission.
@@ -73,7 +73,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
   * @npca: NPCA parameters
   */
  struct ieee80211_bss_conf {
-@@ -896,6 +911,7 @@ struct ieee80211_bss_conf {
+@@ -902,6 +917,7 @@ struct ieee80211_bss_conf {
  	u8 bss_param_ch_cnt_link_id;
  
  	u8 s1g_long_beacon_period;
@@ -81,7 +81,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  
  	struct ieee80211_bss_npca_params npca;
  };
-@@ -2362,6 +2378,16 @@ static inline bool lockdep_vif_wiphy_mut
+@@ -2368,6 +2384,16 @@ static inline bool lockdep_vif_wiphy_mut
  			      lockdep_vif_wiphy_mutex_held(vif))
  
  /**
@@ -98,7 +98,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
   * enum ieee80211_key_flags - key flags
   *
   * These flags are used for communication about keys between the driver
-@@ -3095,6 +3121,7 @@ struct ieee80211_txq {
+@@ -3101,6 +3127,7 @@ struct ieee80211_txq {
   *	testing.
   *
   * @IEEE80211_HW_SUPPORTS_NDP_BLOCKACK: HW can transmit/receive S1G NDP
@@ -106,7 +106,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
   *	BlockAck frames.
   *
   * @IEEE80211_HW_DEFERRED_AIRTIME_REPORT: The driver reports the TX airtime
-@@ -3189,6 +3216,7 @@ enum ieee80211_hw_flags {
+@@ -3195,6 +3222,7 @@ enum ieee80211_hw_flags {
  	IEEE80211_HW_HANDLES_QUIET_CSA,
  	IEEE80211_HW_STRICT,
  	IEEE80211_HW_SUPPORTS_NDP_BLOCKACK,
@@ -114,7 +114,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  	IEEE80211_HW_DEFERRED_AIRTIME_REPORT,
  	IEEE80211_HW_AP_REMOVAL_BEACON_HOLD,
  
-@@ -4275,6 +4303,10 @@ struct ieee80211_flow_stats {
+@@ -4284,6 +4312,10 @@ struct ieee80211_flow_stats {
   *	non-MLO connections.
   *	The callback can sleep.
   *
@@ -125,7 +125,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
   * @prepare_multicast: Prepare for multicast filter configuration.
   *	This callback is optional, and its return value is passed
   *	to configure_filter(). This callback must be atomic.
-@@ -4940,6 +4972,9 @@ struct ieee80211_ops {
+@@ -4960,6 +4992,9 @@ struct ieee80211_ops {
  				  struct ieee80211_bss_conf *info,
  				  u64 changed);
  
@@ -165,7 +165,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  	depends on MAC80211_DEBUG_MENU
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -3732,7 +3732,7 @@ static int ieee80211_change_bss(struct w
+@@ -3793,7 +3793,7 @@ static int ieee80211_change_bss(struct w
  	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
  	struct ieee80211_link_data *link;
  	struct ieee80211_supported_band *sband;
@@ -174,7 +174,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  
  	link = ieee80211_link_or_deflink(sdata, params->link_id, true);
  	if (IS_ERR(link))
-@@ -3781,6 +3781,8 @@ static int ieee80211_change_bss(struct w
+@@ -3842,6 +3842,8 @@ static int ieee80211_change_bss(struct w
  			sdata->flags |= IEEE80211_SDATA_DONT_BRIDGE_PACKETS;
  		else
  			sdata->flags &= ~IEEE80211_SDATA_DONT_BRIDGE_PACKETS;
@@ -183,7 +183,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  		ieee80211_check_fast_rx_iface(sdata);
  	}
  
-@@ -3809,6 +3811,8 @@ static int ieee80211_change_bss(struct w
+@@ -3870,6 +3872,8 @@ static int ieee80211_change_bss(struct w
  
  	ieee80211_link_info_change_notify(sdata, link, changed);
  
@@ -230,18 +230,18 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  {
 --- a/net/mac80211/ieee80211_i.h
 +++ b/net/mac80211/ieee80211_i.h
-@@ -2176,6 +2176,8 @@ void ieee80211_vif_cfg_change_notify(str
+@@ -2204,6 +2204,8 @@ void ieee80211_vif_cfg_change_notify(str
  void ieee80211_link_info_change_notify(struct ieee80211_sub_if_data *sdata,
  				       struct ieee80211_link_data *link,
  				       u64 changed);
 +void ieee80211_nss_bss_info_change_notify(struct ieee80211_sub_if_data *sdata,
 +					  u64 changed);
+ void ieee80211_link_set_tx_blocked(struct ieee80211_link_data *link,
+ 				   bool blocked);
  void ieee80211_configure_filter(struct ieee80211_local *local);
- u64 ieee80211_reset_erp_info(struct ieee80211_sub_if_data *sdata);
- 
 --- a/net/mac80211/iface.c
 +++ b/net/mac80211/iface.c
-@@ -1119,7 +1119,8 @@ static bool ieee80211_set_sdata_offload_
+@@ -1118,7 +1118,8 @@ static bool ieee80211_set_sdata_offload_
  		    local->hw.wiphy->frag_threshold != (u32)-1)
  			flags &= ~IEEE80211_OFFLOAD_ENCAP_ENABLED;
  
@@ -382,7 +382,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  		ac = skb_get_queue_mapping(skb);
  		tx->sta->deflink.tx_stats.bytes[ac] += skb->len;
  	}
-@@ -3099,7 +3111,9 @@ static struct sk_buff *ieee80211_build_h
+@@ -3131,7 +3143,9 @@ static struct sk_buff *ieee80211_build_h
  
  	if (unlikely(!multicast &&
  		     (sk_requests_wifi_status(skb->sk) ||
@@ -393,7 +393,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  		info_id = ieee80211_store_ack_skb(local, skb, &info_flags,
  						  cookie);
  
-@@ -4999,7 +5013,8 @@ static void ieee80211_8023_xmit(struct i
+@@ -5041,7 +5055,8 @@ static void ieee80211_8023_xmit(struct i
  			memcpy(IEEE80211_SKB_CB(seg), info, sizeof(*info));
  	}
  
@@ -403,7 +403,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
  		info->status_data = ieee80211_store_ack_skb(local, skb,
  							    &info->flags, NULL);
  		if (info->status_data)
-@@ -5008,7 +5023,7 @@ static void ieee80211_8023_xmit(struct i
+@@ -5050,7 +5065,7 @@ static void ieee80211_8023_xmit(struct i
  
  	dev_sw_netstats_tx_add(dev, skbs, len);
  
@@ -439,7 +439,7 @@ Signed-off-by: Sriram R <srirrama@codeaurora.org>
   * the suspend->resume cycle. Since we can't check each caller
 --- a/net/wireless/util.c
 +++ b/net/wireless/util.c
-@@ -2781,6 +2781,9 @@ EXPORT_SYMBOL(cfg80211_link_sinfo_alloc_
+@@ -2865,6 +2865,9 @@ EXPORT_SYMBOL(cfg80211_link_sinfo_alloc_
  
  int cfg80211_sinfo_alloc_tid_stats(struct station_info *sinfo, gfp_t gfp)
  {

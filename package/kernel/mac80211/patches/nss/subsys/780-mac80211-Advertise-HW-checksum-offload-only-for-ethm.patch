@@ -54,7 +54,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  				struct ieee80211_key *key, struct sk_buff *skb,
 --- a/net/mac80211/iface.c
 +++ b/net/mac80211/iface.c
-@@ -997,6 +997,18 @@ static int ieee80211_netdev_setup_tc(str
+@@ -996,6 +996,18 @@ static int ieee80211_netdev_setup_tc(str
  	return drv_net_setup_tc(local, sdata, dev, type, type_data);
  }
  
@@ -73,7 +73,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  static const struct net_device_ops ieee80211_dataif_ops = {
  	.ndo_open		= ieee80211_open,
  	.ndo_stop		= ieee80211_stop,
-@@ -1005,6 +1017,7 @@ static const struct net_device_ops ieee8
+@@ -1004,6 +1016,7 @@ static const struct net_device_ops ieee8
  	.ndo_set_rx_mode	= ieee80211_set_multicast_list,
  	.ndo_set_mac_address 	= ieee80211_change_mac,
  	.ndo_setup_tc		= ieee80211_netdev_setup_tc,
@@ -81,7 +81,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  };
  
  static u16 ieee80211_monitor_select_queue(struct net_device *dev,
-@@ -1121,6 +1134,7 @@ static const struct net_device_ops ieee8
+@@ -1120,6 +1133,7 @@ static const struct net_device_ops ieee8
  	.ndo_set_mac_address	= ieee80211_change_mac,
  	.ndo_fill_forward_path	= ieee80211_netdev_fill_forward_path,
  	.ndo_setup_tc		= ieee80211_netdev_setup_tc,
@@ -89,7 +89,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  };
  
  static bool ieee80211_iftype_supports_hdr_offload(enum nl80211_iftype iftype)
-@@ -1183,6 +1197,7 @@ static void ieee80211_set_vif_encap_ops(
+@@ -1182,6 +1196,7 @@ static void ieee80211_set_vif_encap_ops(
  	struct ieee80211_local *local = sdata->local;
  	struct ieee80211_sub_if_data *bss = sdata;
  	bool enabled;
@@ -97,7 +97,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  
  	if (sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
  	    !ieee80211_hw_check(&local->hw, SUPPORTS_NSS_OFFLOAD)) {
-@@ -1196,13 +1211,17 @@ static void ieee80211_set_vif_encap_ops(
+@@ -1195,13 +1210,17 @@ static void ieee80211_set_vif_encap_ops(
  	    !ieee80211_iftype_supports_hdr_offload(bss->vif.type))
  		return;
  
@@ -116,7 +116,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  }
  
  static void ieee80211_recalc_sdata_offload(struct ieee80211_sub_if_data *sdata)
-@@ -1212,8 +1231,8 @@ static void ieee80211_recalc_sdata_offlo
+@@ -1211,8 +1230,8 @@ static void ieee80211_recalc_sdata_offlo
  
  	if (ieee80211_set_sdata_offload_flags(sdata)) {
  		drv_update_vif_offload(local, sdata);
@@ -126,7 +126,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  
  	list_for_each_entry(vsdata, &local->interfaces, list) {
  		if (vsdata->vif.type != NL80211_IFTYPE_AP_VLAN ||
-@@ -2588,6 +2607,11 @@ int ieee80211_if_add(struct ieee80211_lo
+@@ -2589,6 +2608,11 @@ int ieee80211_if_add(struct ieee80211_lo
  
  		ndev->features |= local->hw.netdev_features;
  		ndev->priv_flags |= IFF_LIVE_ADDR_CHANGE;
@@ -138,7 +138,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  		ndev->hw_features |= ndev->features &
  					MAC80211_SUPPORTED_FEATURES_TX;
  		sdata->vif.netdev_features = local->hw.netdev_features;
-@@ -2610,6 +2634,9 @@ int ieee80211_if_add(struct ieee80211_lo
+@@ -2611,6 +2635,9 @@ int ieee80211_if_add(struct ieee80211_lo
  			free_netdev(ndev);
  			return ret;
  		}

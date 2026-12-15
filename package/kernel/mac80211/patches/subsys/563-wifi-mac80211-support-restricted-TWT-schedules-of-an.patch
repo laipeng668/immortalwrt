@@ -847,7 +847,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  
  		local->fif_pspoll--;
  		local->fif_probe_req--;
-@@ -2030,6 +2032,8 @@ static void ieee80211_setup_sdata(struct
+@@ -2032,6 +2034,8 @@ static void ieee80211_setup_sdata(struct
  	case NL80211_IFTYPE_AP:
  		skb_queue_head_init(&sdata->u.ap.ps.bc_buf);
  		INIT_LIST_HEAD(&sdata->u.ap.vlans);

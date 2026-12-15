@@ -20,7 +20,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
 
 --- a/net/mac80211/ieee80211_i.h
 +++ b/net/mac80211/ieee80211_i.h
-@@ -240,6 +240,7 @@ enum ieee80211_rx_flags {
+@@ -241,6 +241,7 @@ enum ieee80211_rx_flags {
  };
  
  struct ieee80211_rx_data {
@@ -30,7 +30,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
  	struct ieee80211_local *local;
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -5003,25 +5003,24 @@ static void ieee80211_8023_xmit(struct i
+@@ -5045,25 +5045,24 @@ static void ieee80211_8023_xmit(struct i
  
  	ieee80211_aggr_check(sdata, sta, skb);
  
@@ -72,7 +72,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
  	}
  
  	skb = ieee80211_tx_skb_fixup(skb, ieee80211_sdata_netdev_features(sdata));
-@@ -5113,7 +5112,7 @@ static void __ieee80211_subif_start_xmit
+@@ -5155,7 +5154,7 @@ static void __ieee80211_subif_start_xmit
  	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
  	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
  	struct ieee80211_link_data *link;
@@ -81,7 +81,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
  	struct sta_info *sta;
  
  	rcu_read_lock();
-@@ -5126,6 +5125,12 @@ static void __ieee80211_subif_start_xmit
+@@ -5168,6 +5167,12 @@ static void __ieee80211_subif_start_xmit
  		goto out;
  	}
  
@@ -94,7 +94,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
  	/*
  	 * If STA is invalid, use the multicast offload path when applicable.
  	 * In AP mode, drop the frame if there are no associated stations;
-@@ -5155,6 +5160,7 @@ static void __ieee80211_subif_start_xmit
+@@ -5197,6 +5202,7 @@ static void __ieee80211_subif_start_xmit
  		goto skip_offload;
  
  	sk_pacing_shift_update(skb->sk, sdata->local->hw.tx_sk_pacing_shift);
@@ -102,7 +102,7 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
  	ieee80211_8023_xmit(sdata, dev, sta, key, skb);
  	goto out;
  
-@@ -7484,11 +7490,7 @@ int ieee80211_tx_control_port(struct wip
+@@ -7526,11 +7532,7 @@ int ieee80211_tx_control_port(struct wip
  start_xmit:
  	local_bh_disable();
  

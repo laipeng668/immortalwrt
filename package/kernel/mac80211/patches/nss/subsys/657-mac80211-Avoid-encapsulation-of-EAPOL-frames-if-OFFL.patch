@@ -52,7 +52,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
 
 --- a/net/mac80211/ieee80211_i.h
 +++ b/net/mac80211/ieee80211_i.h
-@@ -2460,6 +2460,17 @@ netdev_tx_t ieee80211_subif_start_xmit(s
+@@ -2492,6 +2492,17 @@ netdev_tx_t ieee80211_subif_start_xmit(s
  				       struct net_device *dev);
  netdev_tx_t ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
  					    struct net_device *dev);
@@ -82,7 +82,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  /* misc utils */
  
  static __le16 ieee80211_duration(struct ieee80211_tx_data *tx,
-@@ -4666,7 +4667,7 @@ void __ieee80211_subif_start_xmit(struct
+@@ -4708,7 +4709,7 @@ void __ieee80211_subif_start_xmit(struct
  		if (info->flags & IEEE80211_TX_CTL_HW_80211_ENCAP) {
  			if (sta)
  				key = rcu_dereference(sta->ptk[sta->ptk_idx]);
@@ -91,7 +91,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		} else {
  			dev_sw_netstats_tx_add(dev, 1, skb->len);
  			ieee80211_xmit(sdata, sta, skb);
-@@ -4989,7 +4990,8 @@ static bool ieee80211_tx_8023(struct iee
+@@ -5031,7 +5032,8 @@ static bool ieee80211_tx_8023(struct iee
  
  static void ieee80211_8023_xmit(struct ieee80211_sub_if_data *sdata,
  				struct net_device *dev, struct sta_info *sta,
@@ -101,7 +101,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  {
  	struct ieee80211_tx_info *info;
  	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
-@@ -4999,7 +5001,6 @@ static void ieee80211_8023_xmit(struct i
+@@ -5041,7 +5043,6 @@ static void ieee80211_8023_xmit(struct i
  	struct sk_buff *seg, *next;
  	unsigned int skbs = 0, len = 0;
  	u32 priority = skb->priority;
@@ -109,7 +109,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  	u16 queue;
  	unsigned char *ra = ehdr->h_dest;
  	bool multicast;
-@@ -5010,8 +5011,11 @@ static void ieee80211_8023_xmit(struct i
+@@ -5052,8 +5053,11 @@ static void ieee80211_8023_xmit(struct i
  
  	multicast = is_multicast_ether_addr(ra);
  
@@ -122,7 +122,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		goto out_free;
  
  	if (unlikely(test_bit(SCAN_SW_SCANNING, &local->scanning)) &&
-@@ -5034,9 +5038,8 @@ static void ieee80211_8023_xmit(struct i
+@@ -5076,9 +5080,8 @@ static void ieee80211_8023_xmit(struct i
  				 * the frame again
  				 */
  				skb->priority = priority;
@@ -134,7 +134,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  				return;
  			}
  			if (tid_tx->timeout)
-@@ -5051,6 +5054,8 @@ static void ieee80211_8023_xmit(struct i
+@@ -5093,6 +5096,8 @@ static void ieee80211_8023_xmit(struct i
  	info = IEEE80211_SKB_CB(skb);
  	memset(info, 0, sizeof(*info));
  
@@ -143,7 +143,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  	info->hw_queue = sdata->vif.hw_queue[queue];
  
  	if (sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
-@@ -5082,10 +5087,11 @@ static void ieee80211_8023_xmit(struct i
+@@ -5124,10 +5129,11 @@ static void ieee80211_8023_xmit(struct i
  			memcpy(IEEE80211_SKB_CB(seg), info, sizeof(*info));
  	}
  
@@ -158,7 +158,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		if (info->status_data)
  			info->status_data_idr = 1;
  	}
-@@ -5127,25 +5133,63 @@ static bool ieee80211_check_mcast_offloa
+@@ -5169,25 +5175,63 @@ static bool ieee80211_check_mcast_offloa
  }
  
  static void __ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
@@ -227,7 +227,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded))
  			sta = NULL;
  		goto tx_offload;
-@@ -5167,7 +5211,7 @@ static void __ieee80211_subif_start_xmit
+@@ -5209,7 +5253,7 @@ static void __ieee80211_subif_start_xmit
  		link = &sdata->deflink;
  		key = rcu_dereference(link->default_multicast_key);
  	} else if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded ||
@@ -236,7 +236,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		goto skip_offload;
  	} else {
  		key = rcu_dereference(sta->ptk[sta->ptk_idx]);
-@@ -5175,17 +5219,20 @@ static void __ieee80211_subif_start_xmit
+@@ -5217,17 +5261,20 @@ static void __ieee80211_subif_start_xmit
  			key = rcu_dereference(sdata->default_unicast_key);
  	}
  
@@ -261,7 +261,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  out:
  	rcu_read_unlock();
  }
-@@ -5211,9 +5258,13 @@ netdev_tx_t ieee80211_subif_start_xmit_8
+@@ -5253,9 +5300,13 @@ netdev_tx_t ieee80211_subif_start_xmit_8
  		__skb_queue_head_init(&queue);
  		ieee80211_convert_to_unicast(skb, dev, &queue);
  		while ((skb = __skb_dequeue(&queue)))
@@ -277,7 +277,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  	}
  
  	return NETDEV_TX_OK;
-@@ -7510,7 +7561,10 @@ int ieee80211_tx_control_port(struct wip
+@@ -7552,7 +7603,10 @@ int ieee80211_tx_control_port(struct wip
  start_xmit:
  	local_bh_disable();
  

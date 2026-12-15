@@ -3,7 +3,7 @@
 
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -1678,40 +1678,39 @@ ieee80211_tx_info_clear_status(struct ie
+@@ -1684,40 +1684,39 @@ ieee80211_tx_info_clear_status(struct ie
   * @RX_FLAG_RADIOTAP_VHT: VHT radiotap data is present
   */
  enum mac80211_rx_flags {

@@ -22,7 +22,7 @@ stubs for each option.
 
 --- a/drivers/net/wireless/ath/ath11k/Kconfig
 +++ b/drivers/net/wireless/ath/ath11k/Kconfig
-@@ -80,6 +80,24 @@ config ATH11K_DEBUGFS
+@@ -79,6 +79,24 @@ config ATH11K_DEBUGFS
  
  	  If unsure, say Y to make it easier to debug problems.
  
