@@ -61,8 +61,8 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 +	wiphy_work_cancel(sdata->local->hw.wiphy, &sdata->links_removed_work);
 +	atomic_set(&sdata->links_removed, 0);
  
- 	/* Close the dependent MBSSID interfaces with wiphy lock as we may be
- 	 * terminating its partner links too in case of MLD.
+ 	/* Under the wiphy lock, before this interface stops, request the stop
+ 	 * of the links of the other BSSs of each MBSSID set of this interface.
 @@ -922,6 +924,9 @@ static void ieee80211_teardown_sdata(str
  	if (WARN_ON(!list_empty(&sdata->work.entry)))
  		wiphy_work_cancel(sdata->local->hw.wiphy, &sdata->work);

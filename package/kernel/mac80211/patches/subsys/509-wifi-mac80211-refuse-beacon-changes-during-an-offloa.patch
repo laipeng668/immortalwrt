@@ -450,8 +450,8 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 +	ieee80211_ap_removal_end(sdata, sdata->ap_removal_links |
 +					sdata->ap_removal_expired, false);
  
- 	/* Close the dependent MBSSID interfaces with wiphy lock as we may be
- 	 * terminating its partner links too in case of MLD.
+ 	/* Under the wiphy lock, before this interface stops, request the stop
+ 	 * of the links of the other BSSs of each MBSSID set of this interface.
 @@ -1926,6 +1928,9 @@ static void ieee80211_links_removed_work
  	u16 links = atomic_xchg(&sdata->links_removed, 0);
  	u16 valid_links = sdata->wdev.valid_links;
