@@ -8,12 +8,20 @@ Better handle genlmsg_multicast_allns upstream backport changes that
 dropped a flag to the function middle version. Use a backport function
 if backports project is tried to be built on older kernel version.
 
+Also handle sk_requests_wifi_status() being backported to the 6.12 stable
+series in v6.12.119. backports only checks for 6.16, so it still provides
+its own copy, which clashes with the identical one in the kernel:
+
+  backport-include/net/sock.h:28:1: error: redefinition of 'sk_requests_wifi_status'
+  ./include/net/sock.h:2852:1: note: previous definition of 'sk_requests_wifi_status'
+
 Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
 ---
  backport-include/net/genetlink.h | 11 +++++
+ backport-include/net/sock.h      |  4 +++-
  compat/Makefile                  |  3 +-
  compat/backport-genetlink.c      | 60 +++++++++++++++++++++++
- 3 files changed, 73 insertions(+), 1 deletion(-)
+ 4 files changed, 75 insertions(+), 2 deletions(-)
 
 --- a/backport-include/net/genetlink.h
 +++ b/backport-include/net/genetlink.h
@@ -119,3 +127,15 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
 +#endif /* LINUX_VERSION_IN_RANGE(5,15,0,5,15,169) ||
 +	  LINUX_VERSION_IN_RANGE(6,1,0,6,1,115) ||
 +	  LINUX_VERSION_IN_RANGE(6,6,0,6,6,58) */
+--- a/backport-include/net/sock.h
++++ b/backport-include/net/sock.h
+@@ -23,7 +23,8 @@ static inline void backport_sk_error_rep
+ #define sk_error_report(sk) LINUX_BACKPORT(sk_error_report(sk))
+ #endif /* <= 5.14 */
+ 
+-#if LINUX_VERSION_IS_LESS(6,16,0)
++#if LINUX_VERSION_IS_LESS(6,16,0) && \
++	!LINUX_VERSION_IS_GEQ(6,12,119)
+ static inline bool
+ sk_requests_wifi_status(struct sock *sk)
+ {

@@ -13,21 +13,21 @@ respectively, most IPv6 traffic do NOT need this FullCone NAT functionality.
 
 Renew: ZiMing Mo <msylgj@immortalwrt.org>
 ---
- root/etc/config/firewall                      |  2 ++
+ root/etc/config/firewall                      |  4 ++++
  root/usr/share/firewall4/templates/ruleset.uc | 16 ++++++++++++++--
  .../firewall4/templates/zone-fullcone.uc      |  4 ++++
- root/usr/share/ucode/fw4.uc                   | 69 ++++++++++++++++++-
- 4 files changed, 89 insertions(+), 4 deletions(-)
+ root/usr/share/ucode/fw4.uc                   | 73 +++++++++++++++++++++++++++++--
+ 4 files changed, 93 insertions(+), 4 deletions(-)
  create mode 100644 root/usr/share/firewall4/templates/zone-fullcone.uc
 
 --- a/root/etc/config/firewall
 +++ b/root/etc/config/firewall
-@@ -5,6 +5,10 @@ config defaults
+@@ -3,6 +3,10 @@ config defaults
+ 	option input		REJECT
+ 	option output		ACCEPT
  	option forward		REJECT
- # Uncomment this line to disable ipv6 rules
- #	option disable_ipv6	1
-+	option flow_offloading	1
-+	option flow_offloading_hw	1
++	option flow_offloading	0
++	option flow_offloading_hw	0
 +	option fullcone		1
 +	option fullcone6	0
  
@@ -35,7 +35,7 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  	option name		lan
 --- a/root/usr/share/firewall4/templates/ruleset.uc
 +++ b/root/usr/share/firewall4/templates/ruleset.uc
-@@ -327,6 +327,12 @@ table inet fw4 {
+@@ -356,6 +356,12 @@ table inet fw4 {
  {%   for (let redirect in fw4.redirects(`dstnat_${zone.name}`)): %}
  		{%+ include("redirect.uc", { fw4, zone, redirect }) %}
  {%   endfor %}
@@ -48,7 +48,7 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  {%   fw4.includes('chain-append', `dstnat_${zone.name}`) %}
  	}
  
-@@ -337,20 +343,26 @@ table inet fw4 {
+@@ -366,20 +372,26 @@ table inet fw4 {
  {%   for (let redirect in fw4.redirects(`srcnat_${zone.name}`)): %}
  		{%+ include("redirect.uc", { fw4, zone, redirect }) %}
  {%   endfor %}
@@ -92,7 +92,7 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  const fs = require("fs");
  const uci = require("uci");
  const ubus = require("ubus");
-@@ -489,6 +491,25 @@ function nft_try_hw_offload(devices) {
+@@ -669,6 +671,25 @@ function nft_try_hw_offload(devices) {
  	return (rc == 0);
  }
  
@@ -118,7 +118,7 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  
  return {
  	read_kernel_version: function() {
-@@ -855,6 +876,18 @@ return {
+@@ -1272,6 +1293,18 @@ return {
  			warn(`[!] ${msg}\n`);
  	},
  
@@ -137,7 +137,7 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  	get: function(sid, opt) {
  		return this.cursor.get("firewall", sid, opt);
  	},
-@@ -1036,6 +1069,21 @@ return {
+@@ -1473,6 +1506,21 @@ return {
  		}
  	},
  
@@ -159,15 +159,15 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  	parse_policy: function(val) {
  		return this.parse_enum(val, [
  			"accept",
-@@ -1475,6 +1523,7 @@ return {
+@@ -1985,6 +2033,7 @@ return {
  			"dnat",
  			"snat",
  			"masquerade",
 +			"fullcone",
+ 			"npt",
  			"accept",
  			"reject",
- 			"drop"
-@@ -1946,6 +1995,8 @@ return {
+@@ -2755,6 +2804,8 @@ return {
  		}
  
  		let defs = this.parse_options(data, {
@@ -176,7 +176,7 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  			input: [ "policy", "drop" ],
  			output: [ "policy", "drop" ],
  			forward: [ "policy", "drop" ],
-@@ -1980,6 +2031,11 @@ return {
+@@ -2794,6 +2845,11 @@ return {
  
  		delete defs.syn_flood;
  
@@ -188,9 +188,9 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  		this.state.defaults = defs;
  	},
  
-@@ -2205,10 +2261,23 @@ return {
- 		zone.related_subnets = related_subnets;
+@@ -3058,10 +3114,23 @@ return {
  		zone.related_physdevs = related_physdevs;
+ 		zone.related_l3devs = related_l3devs;
  
 -		if (zone.masq || zone.masq6)
 +		if (zone.masq) {
@@ -211,6 +211,6 @@ Renew: ZiMing Mo <msylgj@immortalwrt.org>
  
 -		if ((zone.auto_helper && !(zone.masq || zone.masq6)) || length(zone.helper)) {
 +		if ((zone.auto_helper && !(zone.masq || zone.masq6 || this.state.defaults.fullcone || this.state.defaults.fullcone6)) || length(zone.helper)) {
- 			zone.dflags.helper = true;
+ 			zone.dflags.helper = false;
  
  			for (let helper in (length(zone.helper) ? zone.helper : this.state.helpers)) {
